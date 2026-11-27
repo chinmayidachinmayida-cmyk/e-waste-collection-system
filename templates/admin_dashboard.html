@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Logistics Dashboard - EcoCycle{% endblock %}
+
+{% block content %}
+<section class="section" style="padding: 2.5rem 0;">
+  <div class="container">
+    
+    <!-- Top Header -->
+    <div class="admin-header">
+      <div>
+        <h1 style="font-size: 2.1rem; color: var(--dark-heading);">Logistics Operations Dashboard</h1>
+        <p style="color: var(--gray-600); margin: 0.25rem 0 0;">
+          Review pickup inquiries, assign collection fleets, and update lifecycle states in SQLite.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ url_for('request_pickup') }}" class="btn btn-secondary btn-sm" target="_blank">
+          + New Pickup
+        </a>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-danger btn-sm">
+          Logout
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="admin-stats-grid">
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background: #e2e8f0; color: #334155;">📦</div>
+        <div>
+          <h4>{{ stats.total }}</h4>
+          <span>Total Requests</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background: #fef3c7; color: #d97706;">⏳</div>
+        <div>
+          <h4 style="color: #d97706;">{{ stats.pending }}</h4>
+          <span>Pending Dispatch</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background: #dbeafe; color: #2563eb;">🚚</div>
+        <div>
+          <h4 style="color: #2563eb;">{{ stats.scheduled }}</h4>
+          <span>Scheduled / On Road</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background: #ede9fe; color: #7c3aed;">🏢</div>
+        <div>
+          <h4 style="color: #7c3aed;">{{ stats.collected }}</h4>
+          <span>In Sorting Hub</span>
+        </div>
+      </div>
+
+      <div class="admin-stat-card">
+        <div class="admin-stat-icon" style="background: #d1fae5; color: #059669;">♻️</div>
+        <div>
+          <h4 style="color: #059669;">{{ stats.completed }}</h4>
+          <span>Eco-Recycled</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="filter-bar">
+      <!-- Status Filter Pills -->
+      <div class="filter-pills">
+        <a href="{{ url_for('admin_dashboard', status='all', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'all' %}active{% endif %}">
+          All ({{ stats.total }})
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='Pending', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'Pending' %}active{% endif %}">
+          Pending ({{ stats.pending }})
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='Scheduled', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'Scheduled' %}active{% endif %}">
+          Scheduled ({{ stats.scheduled }})
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='Collected', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'Collected' %}active{% endif %}">
+          Collected ({{ stats.collected }})
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='Completed', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'Completed' %}active{% endif %}">
+          Completed ({{ stats.completed }})
+        </a>
+        <a href="{{ url_for('admin_dashboard', status='Cancelled', q=search_query) }}" 
+           class="filter-pill {% if current_filter == 'Cancelled' %}active{% endif %}">
+          Cancelled
+        </a>
+      </div>
+
+      <!-- Keyword Search Form -->
+      <form action="{{ url_for('admin_dashboard') }}" method="GET" style="display: flex; gap: 0.5rem;">
+        <input type="hidden" name="status" value="{{ current_filter }}">
+        <input 
+          type="text" 
+          name="q" 
+          class="form-control" 
+          style="padding: 0.4rem 0.75rem; font-size: 0.875rem; min-width: 220px;" 
+          placeholder="Filter by Name, City, ID..." 
+          value="{{ search_query }}"
+        >
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        {% if search_query %}
+          <a href="{{ url_for('admin_dashboard', status=current_filter) }}" class="btn btn-secondary btn-sm" style="color: #64748b;">Clear</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Table of Pickup Requests -->
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Citizen & Contact</th>
+            <th>Location</th>
+            <th>Device Category</th>
+            <th>Qty</th>
+            <th>Pickup Date</th>
+            <th>Status</th>
+            <th>Logistics Remarks</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if requests %}
+            {% for req in requests %}
+              <tr>
+                <!-- Tracking ID with quick link -->
+                <td>
+                  <a href="{{ url_for('track_status', search=req.tracking_id) }}" target="_blank" style="font-weight: 700; color: var(--primary);">
+                    {{ req.tracking_id }} ↗
+                  </a>
+                </td>
+
+                <!-- Citizen Info -->
+                <td>
+                  <strong>{{ req.full_name }}</strong><br>
+                  <span style="font-size: 0.85rem; color: var(--gray-600);">📞 {{ req.phone }}</span>
+                  {% if req.email %}
+                    <br><span style="font-size: 0.8rem; color: var(--gray-400);">✉️ {{ req.email }}</span>
+                  {% endif %}
+                </td>
+
+                <!-- Location -->
+                <td>
+                  <span style="font-size: 0.875rem;">{{ req.address }}</span><br>
+                  <span style="font-size: 0.825rem; color: var(--gray-600); font-weight: 600;">{{ req.city }} - {{ req.pincode }}</span>
+                </td>
+
+                <!-- Device Type -->
+                <td>
+                  <span style="font-weight: 600;">{{ req.device_type }}</span>
+                  {% if req.notes %}
+                    <div style="font-size: 0.8rem; color: var(--gray-500); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ req.notes }}">
+                      📝 {{ req.notes }}
+                    </div>
+                  {% endif %}
+                </td>
+
+                <!-- Quantity -->
+                <td>
+                  <span style="background: var(--gray-100); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">
+                    {{ req.quantity }}
+                  </span>
+                </td>
+
+                <!-- Pickup Date -->
+                <td style="white-space: nowrap; font-size: 0.875rem;">
+                  📅 {{ req.pickup_date }}
+                </td>
+
+                <!-- Status Badge -->
+                <td>
+                  <span class="status-badge {{ req.status }}">{{ req.status }}</span>
+                </td>
+
+                <!-- Logistics Remarks -->
+                <td>
+                  <span style="font-size: 0.85rem; color: var(--gray-600);">
+                    {{ req.admin_notes if req.admin_notes else '—' }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td style="text-align: right; white-space: nowrap;">
+                  <button 
+                    type="button" 
+                    class="btn btn-secondary btn-sm open-status-modal-btn" 
+                    data-id="{{ req.id }}" 
+                    data-tracking="{{ req.tracking_id }}" 
+                    data-status="{{ req.status }}" 
+                    data-notes="{{ req.admin_notes }}"
+                  >
+                    ✏️ Update
+                  </button>
+
+                  <form action="{{ url_for('admin_delete', request_id=req.id) }}" method="POST" style="display: inline-block; margin-left: 0.25rem;" onsubmit="return confirm('Are you sure you want to permanently delete pickup request {{ req.tracking_id }}?');">
+                    <button type="submit" class="btn btn-danger btn-sm" style="padding: 0.35rem 0.55rem;" title="Delete Record">
+                      🗑️
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 3rem; color: var(--gray-600);">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📭</div>
+                <p>No pickup requests found matching this filter or search.</p>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Reset Filters</a>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<!-- Modal: Update Request Status -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; color: var(--dark-heading);">
+        Update Request <span id="modalTrackingId" style="color: var(--primary);"></span>
+      </h3>
+      <button type="button" class="modal-close" id="modalClose">&times;</button>
+    </div>
+
+    <form id="updateStatusForm" action="" method="POST">
+      <input type="hidden" name="current_filter" value="{{ current_filter }}">
+
+      <div class="form-group">
+        <label for="modalStatusSelect" class="form-label">New Status</label>
+        <select name="status" id="modalStatusSelect" class="form-control" required>
+          <option value="Pending">Pending (New Request)</option>
+          <option value="Scheduled">Scheduled (Fleet Assigned)</option>
+          <option value="Collected">Collected (In Transit / Sorting)</option>
+          <option value="Completed">Completed (Dismantled & Recycled)</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="modalAdminNotes" class="form-label">Logistics Update / Internal Remarks</label>
+        <textarea 
+          name="admin_notes" 
+          id="modalAdminNotes" 
+          class="form-control" 
+          rows="3" 
+          placeholder="e.g. Assigned to vehicle MH-12-AB-3421, driver Ramesh scheduled for 11:00 AM."
+        ></textarea>
+        <span class="form-help">This note is visible to the citizen on their status tracking timeline.</span>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('statusModal').classList.remove('active');">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary">
+          Save Status Change
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

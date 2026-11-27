@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Check Pickup Request Status - EcoCycle{% endblock %}
+
+{% block content %}
+<section class="section section-bg-mint" style="padding: 3.5rem 0 2.5rem;">
+  <div class="container" style="text-align: center; max-width: 650px;">
+    <span class="section-tag">Real-Time Dispatch Tracking</span>
+    <h1 style="font-size: 2.3rem; margin-bottom: 0.75rem;">Check Request Status</h1>
+    <p class="section-desc">
+      Track the live status of your electronic waste collection. Enter your <strong>Tracking ID</strong> (e.g. <code>EW-10021</code>) or your registered <strong>10-digit Phone Number</strong>.
+    </p>
+
+    <!-- Search Form -->
+    <form action="{{ url_for('track_status') }}" method="GET" style="margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+      <input 
+        type="text" 
+        name="search" 
+        class="form-control" 
+        style="max-width: 380px; padding: 0.85rem 1.25rem; font-size: 1rem;" 
+        placeholder="Enter Tracking ID or Phone Number..." 
+        value="{{ query }}" 
+        required
+      >
+      <button type="submit" class="btn btn-primary" style="padding: 0.85rem 1.75rem;">
+        🔍 Track Status
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width: 860px;">
+
+    <!-- CASE 1: Single Result Found -->
+    {% if result %}
+      <div class="card" style="padding: 2.5rem; border-top: 6px solid var(--primary); box-shadow: var(--shadow-md);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 1.25rem;">
+          <div>
+            <span style="font-size: 0.85rem; color: var(--gray-400); text-transform: uppercase; font-weight: 700;">
+              Tracking Reference
+            </span>
+            <h2 style="font-size: 2rem; color: var(--dark-heading); margin-top: 0.2rem;">
+              {{ result.tracking_id }}
+            </h2>
+          </div>
+          <div>
+            <span class="status-badge {{ result.status }}" style="font-size: 1rem; padding: 0.5rem 1.2rem;">
+              ● {{ result.status }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 4-Step Visual Progress Bar -->
+        {% if result.status != 'Cancelled' %}
+          {% set step_idx = 1 %}
+          {% if result.status == 'Scheduled' %}{% set step_idx = 2 %}{% endif %}
+          {% if result.status == 'Collected' %}{% set step_idx = 3 %}{% endif %}
+          {% if result.status == 'Completed' %}{% set step_idx = 4 %}{% endif %}
+
+          <div class="timeline-container">
+            <div class="timeline-step {% if step_idx >= 1 %}completed{% endif %} {% if step_idx == 1 %}active{% endif %}">
+              <div class="timeline-dot">{% if step_idx > 1 %}✓{% else %}1{% endif %}</div>
+              <div class="timeline-label">1. Request Placed</div>
+            </div>
+
+            <div class="timeline-step {% if step_idx >= 2 %}completed{% endif %} {% if step_idx == 2 %}active{% endif %}">
+              <div class="timeline-dot">{% if step_idx > 2 %}✓{% else %}2{% endif %}</div>
+              <div class="timeline-label">2. Agent Scheduled</div>
+            </div>
+
+            <div class="timeline-step {% if step_idx >= 3 %}completed{% endif %} {% if step_idx == 3 %}active{% endif %}">
+              <div class="timeline-dot">{% if step_idx > 3 %}✓{% else %}3{% endif %}</div>
+              <div class="timeline-label">3. Items Collected</div>
+            </div>
+
+            <div class="timeline-step {% if step_idx >= 4 %}completed{% endif %} {% if step_idx == 4 %}active{% endif %}">
+              <div class="timeline-dot">{% if step_idx == 4 %}✓{% else %}4{% endif %}</div>
+              <div class="timeline-label">4. Recycled & Closed</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="alert alert-danger" style="margin-bottom: 2rem;">
+            ⚠️ This pickup request has been marked as <strong>Cancelled</strong>. Please reach out to campus logistics if this was an error.
+          </div>
+        {% endif %}
+
+        <!-- Detailed Request Info Cards -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; background: var(--gray-50); padding: 1.75rem; border-radius: var(--radius-md); border: 1px solid var(--gray-200); margin-bottom: 2rem;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Citizen Name</span>
+            <div style="font-weight: 600; font-size: 1.05rem; color: var(--dark-heading);">{{ result.full_name }}</div>
+          </div>
+
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Contact Phone</span>
+            <div style="font-weight: 600; font-size: 1.05rem; color: var(--dark-heading);">{{ result.phone }}</div>
+          </div>
+
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Device Category</span>
+            <div style="font-weight: 600; font-size: 1.05rem; color: var(--dark-heading);">{{ result.device_type }} ({{ result.quantity }} item{{ 's' if result.quantity > 1 else '' }})</div>
+          </div>
+
+          <div>
+            <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Scheduled Pickup Date</span>
+            <div style="font-weight: 600; font-size: 1.05rem; color: var(--primary);">📅 {{ result.pickup_date }}</div>
+          </div>
+
+          <div style="grid-column: 1 / -1;">
+            <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Pickup Address</span>
+            <div style="color: var(--gray-700);">{{ result.address }}, {{ result.city }} - {{ result.pincode }}</div>
+          </div>
+
+          {% if result.notes %}
+            <div style="grid-column: 1 / -1;">
+              <span style="font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase;">Citizen Notes</span>
+              <div style="color: var(--gray-600); font-style: italic;">"{{ result.notes }}"</div>
+            </div>
+          {% endif %}
+
+          {% if result.admin_notes %}
+            <div style="grid-column: 1 / -1; background: #e0f2fe; padding: 1rem; border-radius: var(--radius-sm); border-left: 4px solid #0284c7;">
+              <span style="font-size: 0.8rem; color: #0369a1; text-transform: uppercase; font-weight: 700;">Latest Logistics Update</span>
+              <div style="color: #0c4a6e; font-weight: 500; margin-top: 0.25rem;">{{ result.admin_notes }}</div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <a href="{{ url_for('track_status') }}" class="btn btn-secondary btn-sm">
+            &larr; Search Another Request
+          </a>
+          <a href="{{ url_for('request_pickup') }}" class="btn btn-primary btn-sm">
+            Book Another Pickup
+          </a>
+        </div>
+
+      </div>
+
+    <!-- CASE 2: Multiple Results Found for Phone Number -->
+    {% elif results_list %}
+      <div class="card" style="padding: 2rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--dark-heading);">
+          Found {{ results_list|length }} Requests for "{{ query }}"
+        </h2>
+        <p style="color: var(--gray-600); margin-bottom: 1.5rem;">
+          Click on any Tracking ID below to view full progress and logistics remarks.
+        </p>
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Device Category</th>
+                <th>Quantity</th>
+                <th>Preferred Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in results_list %}
+                <tr>
+                  <td><strong>{{ item.tracking_id }}</strong></td>
+                  <td>{{ item.device_type }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.pickup_date }}</td>
+                  <td>
+                    <span class="status-badge {{ item.status }}">{{ item.status }}</span>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('track_status', search=item.tracking_id) }}" class="btn btn-secondary btn-sm">
+                      View Details &rarr;
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    <!-- CASE 3: Initial or Not Found State -->
+    {% elif has_searched %}
+      <div class="card" style="text-align: center; padding: 3rem 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+        <h3>No Matching Record Found</h3>
+        <p style="color: var(--gray-600); max-width: 500px; margin: 0.5rem auto 1.5rem;">
+          We couldn't find any pickup request matching "<strong>{{ query }}</strong>".
+        </p>
+        <p style="font-size: 0.9rem; color: var(--gray-500); margin-bottom: 2rem;">
+          Tips: Make sure the tracking ID includes the prefix (e.g. <code>EW-10021</code>), or try entering your 10-digit registered mobile number.
+        </p>
+        <a href="{{ url_for('request_pickup') }}" class="btn btn-primary">
+          Schedule a New Pickup Instead
+        </a>
+      </div>
+    {% else %}
+      <!-- Friendly Placeholder Instructions -->
+      <div class="card" style="padding: 2.5rem; text-align: center; border: 2px dashed var(--primary-border);">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">📦</div>
+        <h3 style="margin-bottom: 0.5rem;">Search Your Pickup Above</h3>
+        <p style="color: var(--gray-600); max-width: 550px; margin: 0 auto 1.5rem;">
+          Demo Tip: Try searching for pre-seeded test records like <code>EW-10021</code>, <code>EW-10022</code>, or phone number <code>9876543210</code>.
+        </p>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+          <a href="{{ url_for('track_status', search='EW-10021') }}" class="btn btn-secondary btn-sm">
+            Try Demo: EW-10021 (Pending)
+          </a>
+          <a href="{{ url_for('track_status', search='EW-10022') }}" class="btn btn-secondary btn-sm">
+            Try Demo: EW-10022 (Scheduled)
+          </a>
+          <a href="{{ url_for('track_status', search='EW-10024') }}" class="btn btn-secondary btn-sm">
+            Try Demo: EW-10024 (Completed)
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

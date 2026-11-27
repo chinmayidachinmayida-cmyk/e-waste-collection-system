@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Request Confirmed - Tracking ID: {{ req.tracking_id }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 680px;">
+    
+    <div class="form-card" style="text-align: center; border-top: 6px solid var(--primary);">
+      <!-- Success Icon -->
+      <div style="width: 72px; height: 72px; background: #d1fae5; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 1.5rem;">
+        ✓
+      </div>
+
+      <h1 style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem;">Pickup Scheduled Successfully!</h1>
+      <p style="color: var(--gray-600); margin-bottom: 1.75rem;">
+        Thank you for contributing to responsible e-waste recycling. Please save your reference Tracking ID below to track your collection progress.
+      </p>
+
+      <!-- Tracking Code Box -->
+      <div style="background: var(--primary-light); border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+        <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); font-weight: 700;">
+          Your Unique Tracking ID
+        </span>
+        <div id="trackingIdDisplay" style="font-size: 2.2rem; font-weight: 800; color: var(--dark-heading); letter-spacing: 0.05em; margin: 0.35rem 0;">
+          {{ req.tracking_id }}
+        </div>
+        <button type="button" id="copyTrackingBtn" class="btn btn-secondary btn-sm" data-tracking="{{ req.tracking_id }}">
+          📋 Copy Tracking ID
+        </button>
+      </div>
+
+      <!-- Request Summary Table -->
+      <div style="text-align: left; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--dark-heading);">
+          Scheduled Pickup Summary
+        </h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.95rem;">
+          <div><strong>Citizen Name:</strong></div>
+          <div>{{ req.full_name }}</div>
+
+          <div><strong>Registered Phone:</strong></div>
+          <div>{{ req.phone }}</div>
+
+          <div><strong>Pickup Address:</strong></div>
+          <div>{{ req.address }}, {{ req.city }} - {{ req.pincode }}</div>
+
+          <div><strong>Device Category:</strong></div>
+          <div>{{ req.device_type }}</div>
+
+          <div><strong>Total Quantity:</strong></div>
+          <div>{{ req.quantity }} unit(s)</div>
+
+          <div><strong>Preferred Date:</strong></div>
+          <div>{{ req.pickup_date }}</div>
+
+          <div><strong>Current Status:</strong></div>
+          <div>
+            <span class="status-badge {{ req.status }}">{{ req.status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Steps & Action Buttons -->
+      <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ url_for('track_status', search=req.tracking_id) }}" class="btn btn-primary">
+          Track Status Now &rarr;
+        </a>
+        <button onclick="window.print()" class="btn btn-secondary">
+          🖨️ Print Receipt
+        </button>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary" style="border: none;">
+          Return to Home
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}EcoCycle - E-Waste Collection & Responsible Recycling{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-stat-badge">
+        <span>🌱 Student Initiative for a Cleaner Planet</span>
+      </div>
+      <h1>Turn Toxic Electronic Waste Into Sustainable Resources</h1>
+      <p class="hero-subtitle">
+        Discarded laptops, defunct phones, and tangled cables shouldn't poison our soil and water. Schedule a free doorstep e-waste pickup today and help build a zero-landfill campus and community.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('request_pickup') }}" class="btn btn-primary" style="background-color: #ffffff; color: #047857;">
+          Schedule Free Pickup &rarr;
+        </a>
+        <a href="{{ url_for('track_status') }}" class="btn btn-outline-white">
+          Track Existing Request
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <div class="hero-card">
+        <h3 style="color: #ffffff; margin-bottom: 0.75rem;">Did You Know?</h3>
+        <p style="color: #d1fae5; font-size: 0.95rem; line-height: 1.6;">
+          E-waste represents only <strong>2% of trash in landfills</strong>, but it equals <strong>70% of overall toxic waste</strong> including lead, cadmium, and arsenic.
+        </p>
+        <div style="border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem; margin-top: 1rem;">
+          <p style="color: #ffffff; font-weight: 600; margin: 0; font-size: 0.9rem;">
+            ⚡ 1 Million recycled laptops save electricity equivalent to powering 3,500+ homes for a year!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Impact Stats Banner -->
+<div class="container">
+  <div class="stats-banner">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <h3>{{ stats.total }}</h3>
+        <p>Total Pickups Logged</p>
+      </div>
+      <div class="stat-item">
+        <h3>{{ stats.items_recycled + 124 }}</h3>
+        <p>Devices Safely Diverted</p>
+      </div>
+      <div class="stat-item">
+        <h3>98.5%</h3>
+        <p>Material Recovery Rate</p>
+      </div>
+      <div class="stat-item">
+        <h3>0 kg</h3>
+        <p>Landfill Toxic Leaks</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Why E-Waste Recycling Matters Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Environmental Urgency</span>
+      <h2 class="section-title">Why E-Waste Recycling Matters</h2>
+      <p class="section-desc">
+        Electronics are packed with toxic heavy metals that never naturally biodegrade, as well as scarce precious metals that should never be wasted.
+      </p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">☠️</div>
+        <h3>Prevents Toxic Leaching</h3>
+        <p>
+          Heavy metals like mercury, lead, and cadmium in microchips seep through landfill soil, entering agricultural water tables and causing chronic health hazards.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💎</div>
+        <h3>Recovers Rare Elements</h3>
+        <p>
+          Recycling 1 million smartphones recovers approximately 35,000 lbs of copper, 772 lbs of silver, 75 lbs of gold, and 33 lbs of palladium without destructive mining.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Massive Energy Conservation</h3>
+        <p>
+          Extracting metals from e-waste uses up to 85% less carbon emissions and energy than smelting virgin minerals extracted from open-cast mines.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🛡️</div>
+        <h3>Data Security & Sanitization</h3>
+        <p>
+          All collected electronic devices undergo rigorous mechanical shredding or certified data degaussing so your personal information is never exposed.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h3>Circular Economy</h3>
+        <p>
+          Plastics, aluminum frames, and copper wirings are repurposed into new consumer hardware, reducing reliance on single-use resource consumption.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📜</div>
+        <h3>Statutory Compliance</h3>
+        <p>
+          Adheres to Ministry of Environment E-Waste (Management) Rules, ensuring ethical recycling pipelines verified with digital chain-of-custody tracking.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="section section-bg-mint">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Seamless Process</span>
+      <h2 class="section-title">How Our Collection System Works</h2>
+      <p class="section-desc">
+        Four transparent steps from your doorstep to authorized eco-friendly recycling facilities.
+      </p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3>Request Online</h3>
+        <p>Fill out our simple form with your address, contact info, and device details.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3>Instant Tracking ID</h3>
+        <p>Receive your unique reference code to monitor pickup scheduling in real-time.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3>Free Doorstep Pickup</h3>
+        <p>Our authorized campus eco-logistics team collects your e-waste at your scheduled date.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <h3>Scientific Recycling</h3>
+        <p>Materials are dismantled, toxic components neutralized, and metals reclaimed cleanly.</p>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 3rem;">
+      <a href="{{ url_for('request_pickup') }}" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1.05rem;">
+        Book Your E-Waste Pickup Now &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Acceptable Items Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">What We Collect</span>
+      <h2 class="section-title">Accepted Electronic Devices</h2>
+      <p class="section-desc">
+        We handle obsolete, non-functional, and retired electronics across residential and campus dorms.
+      </p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</span>
+        <h3>Smartphones & Tablets</h3>
+        <p>Old cellphones, phablets, broken screens, keypads, and accessories.</p>
+      </div>
+
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">💻</span>
+        <h3>Computers & Laptops</h3>
+        <p>CPUs, keyboards, mice, motherboards, hard drives, and webcams.</p>
+      </div>
+
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">📺</span>
+        <h3>Monitors & TVs</h3>
+        <p>LED, LCD, CRT computer displays, television sets, and projectors.</p>
+      </div>
+
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔌</span>
+        <h3>Cords & Adapters</h3>
+        <p>Power cables, USB chargers, HDMI cables, transformers, and extension cords.</p>
+      </div>
+
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔋</span>
+        <h3>Batteries & Powerbanks</h3>
+        <p>Lithium-ion cells, dry cell batteries, powerbanks, and UPS systems.</p>
+      </div>
+
+      <div class="card" style="text-align: center; align-items: center;">
+        <span style="font-size: 2.5rem; margin-bottom: 0.5rem;">📻</span>
+        <h3>Small Appliances</h3>
+        <p>Microwaves, electric kettles, toasters, sound systems, and printers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to action block -->
+<section class="section" style="background: linear-gradient(135deg, #059669, #047857); color: #ffffff; text-align: center;">
+  <div class="container" style="max-width: 800px;">
+    <h2 style="color: #ffffff; font-size: 2.2rem; margin-bottom: 1rem;">Ready to Declutter Responsibly?</h2>
+    <p style="color: #d1fae5; font-size: 1.1rem; margin-bottom: 2rem;">
+      Every electronic device kept out of trash is a victory for the environment. Join hundreds of students and local residents today.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+      <a href="{{ url_for('request_pickup') }}" class="btn btn-secondary" style="font-size: 1rem; padding: 0.8rem 1.8rem;">
+        Schedule a Pickup Today
+      </a>
+      <a href="{{ url_for('about') }}" class="btn btn-outline-white" style="font-size: 1rem; padding: 0.8rem 1.8rem;">
+        Learn More About E-Waste
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

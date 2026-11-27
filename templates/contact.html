@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us & Campus Drop-Off Hubs - EcoCycle{% endblock %}
+
+{% block content %}
+<section class="section section-bg-mint" style="padding: 3.5rem 0 2rem;">
+  <div class="container" style="text-align: center; max-width: 750px;">
+    <span class="section-tag">Get In Touch</span>
+    <h1 style="font-size: 2.4rem; margin-bottom: 0.75rem;">Contact Campus E-Waste Cell</h1>
+    <p class="section-desc">
+      Have bulk laboratory electronics, special handling inquiries, or want to drop off small batteries in person? Reach out to our campus coordination team.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: start;">
+      
+      <!-- Contact Info Cards -->
+      <div>
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h3 style="color: var(--primary); margin-bottom: 1rem;">📍 Physical Drop-Off Bins</h3>
+          <p style="color: var(--gray-600); margin-bottom: 0.75rem;">
+            You can drop small electronics (phones, cables, power banks) directly into secure locked bins at:
+          </p>
+          <ul style="padding-left: 1.25rem; color: var(--gray-700); display: flex; flex-direction: column; gap: 0.4rem;">
+            <li><strong>Hub 1:</strong> Main Campus Entrance (Security Kiosk)</li>
+            <li><strong>Hub 2:</strong> Computer Science Block B (Ground Floor Lobby)</li>
+            <li><strong>Hub 3:</strong> Central Student Library (East Wing Porch)</li>
+            <li><strong>Hub 4:</strong> Electronics & Electrical Engineering Labs</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--primary); margin-bottom: 1rem;">📞 Logistics Helpline</h3>
+          <p style="color: var(--gray-600); line-height: 1.8;">
+            <strong>Operating Hours:</strong> Monday – Saturday (9:00 AM – 5:00 PM)<br>
+            <strong>Phone:</strong> +91 98765 43210<br>
+            <strong>Email:</strong> ewaste-cell@college.edu<br>
+            <strong>Faculty Incharge:</strong> Dept. of Environmental & Computer Engineering
+          </p>
+        </div>
+      </div>
+
+      <!-- Contact Message Form -->
+      <div class="form-card" style="margin: 0;">
+        <h3 style="font-size: 1.35rem; margin-bottom: 0.5rem; color: var(--dark-heading);">
+          Send an Inquiry
+        </h3>
+        <p style="color: var(--gray-600); font-size: 0.9rem; margin-bottom: 1.5rem;">
+          We reply to student and community queries within 24 operational hours.
+        </p>
+
+        <form action="{{ url_for('contact') }}" method="POST">
+          <div class="form-group">
+            <label for="name" class="form-label">Your Name <span class="required">*</span></label>
+            <input type="text" name="name" id="name" class="form-control" placeholder="e.g. Ananya Sen" value="{{ form_data.get('name', '') }}" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="email" class="form-label">Email Address <span class="required">*</span></label>
+              <input type="email" name="email" id="email" class="form-control" placeholder="name@domain.com" value="{{ form_data.get('email', '') }}" required>
+            </div>
+
+            <div class="form-group">
+              <label for="phone" class="form-label">Phone Number</label>
+              <input type="tel" name="phone" id="phone" class="form-control" placeholder="e.g. 9812345678" value="{{ form_data.get('phone', '') }}">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="subject" class="form-label">Subject <span class="required">*</span></label>
+            <input type="text" name="subject" id="subject" class="form-control" placeholder="e.g. Bulk Computer Lab Disposal / Drop Box Location" value="{{ form_data.get('subject', '') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="message" class="form-label">Your Message <span class="required">*</span></label>
+            <textarea name="message" id="message" class="form-control" rows="4" placeholder="Type your query or pickup instructions here..." required>{{ form_data.get('message', '') }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+            Send Message &rarr;
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

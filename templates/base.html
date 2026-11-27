@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}E-Waste Collection System | Eco-Friendly Recycling{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="{{ url_for('home') }}" class="brand-logo">
+        <div class="brand-icon">
+          <!-- Recycling Leaf SVG Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </div>
+        <span>EcoCycle</span>
+      </a>
+
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+        &#9776;
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About E-Waste</a></li>
+        <li><a href="{{ url_for('request_pickup') }}" class="nav-link nav-cta {% if request.endpoint == 'request_pickup' %}active{% endif %}">Request Pickup</a></li>
+        <li><a href="{{ url_for('track_status') }}" class="nav-link {% if request.endpoint == 'track_status' %}active{% endif %}">Check Status</a></li>
+        <li><a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+        {% if session.get('is_admin') %}
+          <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link admin-tag">Admin Panel</a></li>
+          <li><a href="{{ url_for('admin_logout') }}" class="nav-link btn-sm" style="color: #ef4444;">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('admin_login') }}" class="nav-link admin-tag">Admin</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  <div class="container flash-wrapper">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Dismiss alert">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main>
+    {% if not_found %}
+      <div class="container section" style="text-align: center;">
+        <h1 style="font-size: 4rem; color: var(--primary);">404</h1>
+        <h2>Page Not Found</h2>
+        <p style="margin-top: 1rem;">The requested page does not exist or has moved.</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary" style="margin-top: 1.5rem;">Return Home</a>
+      </div>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="color: var(--white); margin-bottom: 1rem;">
+            <div class="brand-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+              </svg>
+            </div>
+            <span>EcoCycle Initiative</span>
+          </div>
+          <p>
+            An intelligent, student-led electronic waste management platform dedicated to keeping toxic heavy metals out of landfills and recovering valuable precious metals responsibly.
+          </p>
+        </div>
+
+        <div>
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('about') }}">About E-Waste</a></li>
+            <li><a href="{{ url_for('request_pickup') }}">Request Pickup</a></li>
+            <li><a href="{{ url_for('track_status') }}">Track Status</a></li>
+            <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Admin Portal</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}">Logistics Dashboard</a></li>
+            <li><a href="{{ url_for('track_status') }}">Citizen Tracker</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Campus Drop Center</h4>
+          <p>📍 Green Tech Block, Campus Main Gate<br>
+             ⏰ Mon – Sat: 9:00 AM – 5:00 PM<br>
+             📞 Helpline: +91 98765 43210<br>
+             ✉️ contact@ecocycle-ewaste.org
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 EcoCycle E-Waste Management System | College Mini-Project | Built with Python Flask & SQLite</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
