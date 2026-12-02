@@ -1,0 +1,17 @@
+# Exclude local-only and test files from Vercel deployment bundle
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+venv/
+.venv/
+env/
+README.md
+run.bat
+test_app.py

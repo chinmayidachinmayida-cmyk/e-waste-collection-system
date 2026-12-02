@@ -49,7 +49,7 @@ A beginner-friendly, responsive, and database-backed web application built with 
 | :--- | :--- |
 | **Frontend** | HTML5, CSS3 (Custom Responsive Flexbox & Grid), Vanilla JavaScript |
 | **Backend** | Python 3, Flask |
-| **Database** | SQLite3 (Built into Python) |
+| **Database** | SQLite3 (local) / PostgreSQL via `DATABASE_URL` (Vercel cloud) |
 | **Testing** | Built-in Python integration test suite (`test_app.py`) |
 
 ---
@@ -58,10 +58,14 @@ A beginner-friendly, responsive, and database-backed web application built with 
 
 ```text
 ewaste-collection-system/
+├── api/
+│   └── index.py            # Vercel serverless WSGI entrypoint
 ├── app.py                  # Main Flask application (routes, validation, sessions)
-├── database.py             # SQLite helper functions & query logic
-├── schema.sql              # Database schema definition
-├── requirements.txt        # Python dependency specifications
+├── database.py             # Dual-mode SQLite & PostgreSQL query layer
+├── schema.sql              # SQLite schema definition
+├── requirements.txt        # Python dependencies (Flask, psycopg2-binary)
+├── vercel.json             # Vercel routing & serverless function configuration
+├── .vercelignore           # Files excluded from Vercel deployment bundle
 ├── .env.example            # Environment variables configuration template
 ├── .gitignore              # Git ignore rules for Python, SQLite, OS, & secrets
 ├── run.bat                 # Windows one-click startup launcher
@@ -166,6 +170,25 @@ python app.py
 Open your browser and navigate to:
 * **Public Site**: [http://127.0.0.1:5000](http://127.0.0.1:5000)
 * **Admin Login**: [http://127.0.0.1:5000/admin/login](http://127.0.0.1:5000/admin/login)
+
+---
+
+## ☁️ Deploying to Vercel (With Permanent Cloud Database)
+
+This repository includes `vercel.json`, `api/index.py`, and PostgreSQL support in `database.py` so you can deploy directly from GitHub to Vercel:
+
+1. **Create a Free PostgreSQL Database** (e.g., via [Neon](https://neon.tech) or Vercel Marketplace Postgres) and copy its `DATABASE_URL` connection string (`postgresql://...`).
+2. **Import Repository on Vercel**:
+   - Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository.
+   - Leave the Framework Preset as **Other** (Vercel automatically detects `vercel.json` and `api/index.py`).
+3. **Add Environment Variables** in **Project Settings → Environment Variables**:
+   - `DATABASE_URL` = your Neon/PostgreSQL connection string
+   - `SECRET_KEY` = a strong random string
+   - `ADMIN_USERNAME` = your chosen admin username
+   - `ADMIN_PASSWORD` = your chosen strong admin password
+4. **Deploy**: Click **Deploy** (or redeploy after saving environment variables). Tables and initial demo records are created automatically on first request.
+
+*(Note: If `DATABASE_URL` is omitted on Vercel, the app falls back to temporary `/tmp/ewaste.db` storage so it won't crash, though records in `/tmp` reset across serverless restarts).*
 
 ---
 
